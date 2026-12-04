@@ -1,6 +1,6 @@
 id = "zed-xcode-lsp"
 name = "zed-xcode-lsp"
-version = "0.0.1"
+version = "0.0.2"
 schema_version = 1
 authors = ["zed-xcode-lsp contributors"]
 description = "Swift and Xcode projects: completion from sourcekit-lsp, and builds, tests, hot reload, swiftlint and debugging through sweetpad. Replaces the Swift extension."
@@ -23,17 +23,17 @@ C = "c"
 "Objective-C" = "objective-c"
 "Objective-C++" = "objective-cpp"
 
-[language_servers.xcode-lsp]
+[language_servers.zed-xcode-lsp]
 name = "Xcode LSP"
 languages = ["Swift"]
 
-[language_servers.xcode-lsp.language_ids]
+[language_servers.zed-xcode-lsp.language_ids]
 Swift = "swift"
 
-[debug_adapters.Xcode]
-schema_path = "debug_adapter_schemas/Xcode.json"
+[debug_adapters.zed-xcode-lsp]
+schema_path = "debug_adapter_schemas/zed-xcode-lsp.json"
 
 [debug_adapters.Swift]
 schema_path = "debug_adapter_schemas/Swift.json"
 
-[debug_locators.xcode-sweetpad]
+[debug_locators.zed-xcode-lsp]

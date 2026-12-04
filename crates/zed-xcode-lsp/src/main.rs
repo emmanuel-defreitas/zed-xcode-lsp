@@ -1,4 +1,4 @@
-//! xcode-lsp: a companion language server for Xcode projects.
+//! zed-xcode-lsp: a companion language server for Xcode projects.
 //!
 //! sourcekit-lsp does completion and live errors. This server adds what it does not:
 //! whole-project build issues from sweetpad, swiftlint diagnostics, and code lenses
@@ -89,7 +89,7 @@ struct Server {
 
 fn main() {
     if std::env::args().any(|arg| arg == "--version") {
-        println!("xcode-lsp {}", env!("CARGO_PKG_VERSION"));
+        println!("zed-xcode-lsp {}", env!("CARGO_PKG_VERSION"));
         return;
     }
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -110,7 +110,7 @@ fn main() {
     let params = match conn.initialize(capabilities) {
         Ok(params) => params,
         Err(err) => {
-            eprintln!("xcode-lsp: initialize failed: {err}");
+            eprintln!("zed-xcode-lsp: initialize failed: {err}");
             return;
         }
     };
@@ -196,25 +196,25 @@ fn sweetpad_json_with_tail(root: &Path, args: &[&str], tail: &[String]) -> Optio
     serde_json::from_slice(&output.stdout).ok()
 }
 
-/// `xcode-lsp test --file F [--class C] [--func N] [--swift-testing]`: what the
+/// `zed-xcode-lsp test --file F [--class C] [--func N] [--swift-testing]`: what the
 /// gutter tasks run. It adds the test target, which the gutter cannot know, and
 /// hands over to `sweetpad test` in the task's terminal.
 fn run_gutter_test(args: &[String]) -> i32 {
     let value = |flag: &str| args.iter().position(|arg| arg == flag).and_then(|at| args.get(at + 1)).map(String::as_str);
     let Some(file) = value("--file") else {
-        eprintln!("usage: xcode-lsp test --file <path> [--class <name>] [--func <name>] [--swift-testing]");
+        eprintln!("usage: zed-xcode-lsp test --file <path> [--class <name>] [--func <name>] [--swift-testing]");
         return 2;
     };
     let root = std::env::current_dir().unwrap_or_default();
     let targets = match setup::targets(&root) {
         Ok(targets) => targets,
         Err(err) => {
-            eprintln!("xcode-lsp: {err}");
+            eprintln!("zed-xcode-lsp: {err}");
             return 4;
         }
     };
     let Some(target) = parse::test_target(&targets, Path::new(file)) else {
-        eprintln!("xcode-lsp: cannot tell which test target {file} belongs to (targets: {}).", targets.join(", "));
+        eprintln!("zed-xcode-lsp: cannot tell which test target {file} belongs to (targets: {}).", targets.join(", "));
         eprintln!("Put the file under a directory named like its target.");
         return 4;
     };
@@ -225,7 +225,7 @@ fn run_gutter_test(args: &[String]) -> i32 {
     match Command::new("sweetpad").args(&args).status() {
         Ok(status) => status.code().unwrap_or(1),
         Err(err) => {
-            eprintln!("xcode-lsp: could not start sweetpad: {err}");
+            eprintln!("zed-xcode-lsp: could not start sweetpad: {err}");
             5
         }
     }
@@ -338,12 +338,12 @@ impl Server {
     fn progress(&mut self, begin: bool, title: &str) {
         let value = if begin {
             // The token is created once; a repeated create is harmless.
-            self.request("window/workDoneProgress/create", json!({ "token": "xcode-lsp" }));
+            self.request("window/workDoneProgress/create", json!({ "token": "zed-xcode-lsp" }));
             json!({ "kind": "begin", "title": title })
         } else {
             json!({ "kind": "end" })
         };
-        self.notify("$/progress", json!({ "token": "xcode-lsp", "value": value }));
+        self.notify("$/progress", json!({ "token": "zed-xcode-lsp", "value": value }));
     }
 
     // ---- diagnostics -------------------------------------------------------
@@ -395,7 +395,7 @@ impl Server {
                         "end": { "line": view.line, "character": 0 },
                     },
                     "severity": 4,
-                    "source": "xcode-lsp",
+                    "source": "zed-xcode-lsp",
                     "code": HOT_RELOAD_CODE,
                     "message": format!("{} will not redraw on hot reload: {advice}.", view.name),
                 }));

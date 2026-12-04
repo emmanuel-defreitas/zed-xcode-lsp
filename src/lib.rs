@@ -1,7 +1,7 @@
 //! Zed extension for Swift and Xcode projects.
 //!
 //! It defines the Swift language (languages/swift) and is otherwise a launcher:
-//! sourcekit-lsp for completion, `xcode-lsp` (crates/xcode-lsp) for everything
+//! sourcekit-lsp for completion, `zed-xcode-lsp` (crates/zed-xcode-lsp) for everything
 //! Xcode, `sweetpad dap` to debug an Xcode scheme and `lldb-dap` to debug a
 //! Swift package.
 
@@ -17,26 +17,26 @@ use zed_extension_api::{
     StartDebuggingRequestArguments, StartDebuggingRequestArgumentsRequest, TaskTemplate, Worktree,
 };
 
-const SERVER: &str = "xcode-lsp";
-const ADAPTER: &str = "Xcode";
+const SERVER: &str = "zed-xcode-lsp";
+const ADAPTER: &str = "zed-xcode-lsp";
 /// lldb-dap, for Swift packages and plain executables.
 const SWIFT_ADAPTER: &str = "Swift";
 
-/// Where releases of `xcode-lsp` are published.
+/// Where releases of `zed-xcode-lsp` are published.
 const REPOSITORY: &str = "emmanuel-defreitas/zed-xcode-lsp";
-/// The release asset for macOS: a gzipped tar holding the `xcode-lsp` binary.
+/// The release asset for macOS: a gzipped tar holding the `zed-xcode-lsp` binary.
 const ASSET_SUFFIX: &str = "macos-universal.tar.gz";
 /// The downloaded binary, inside the extension's work directory. The bundled
 /// tasks (languages/swift/tasks.json) look for it at this path too.
-const DOWNLOAD_DIR: &str = "xcode-lsp";
-const DOWNLOADED: &str = "xcode-lsp/xcode-lsp";
-const DOWNLOADED_VERSION: &str = "xcode-lsp/.version";
+const DOWNLOAD_DIR: &str = "zed-xcode-lsp";
+const DOWNLOADED: &str = "zed-xcode-lsp/zed-xcode-lsp";
+const DOWNLOADED_VERSION: &str = "zed-xcode-lsp/.version";
 
 struct XcodeExtension {
     sourcekit: SourceKitLsp,
 }
 
-/// Downloads the latest released `xcode-lsp` unless it is already here, and
+/// Downloads the latest released `zed-xcode-lsp` unless it is already here, and
 /// returns its path. A copy from an earlier run is used when GitHub cannot be
 /// reached.
 fn downloaded_xcode_lsp(language_server_id: &LanguageServerId) -> Result<String> {
@@ -49,7 +49,7 @@ fn downloaded_xcode_lsp(language_server_id: &LanguageServerId) -> Result<String>
         Err(err) => {
             return Err(format!(
                 "{SERVER} is not on PATH and could not be downloaded from github.com/{REPOSITORY}: {err}. \
-                 Build it with `cargo install --path crates/xcode-lsp`, or set lsp.{SERVER}.binary.path in settings."
+                 Build it with `cargo install --path crates/zed-xcode-lsp`, or set lsp.{SERVER}.binary.path in settings."
             ))
         }
     };
@@ -70,7 +70,7 @@ fn downloaded_xcode_lsp(language_server_id: &LanguageServerId) -> Result<String>
     Ok(DOWNLOADED.to_string())
 }
 
-/// The `xcode-lsp` binary: the configured one, else the one on PATH, else the
+/// The `zed-xcode-lsp` binary: the configured one, else the one on PATH, else the
 /// released one, downloaded on first use.
 fn xcode_lsp_path(language_server_id: &LanguageServerId, worktree: &Worktree) -> Result<String> {
     let configured = LspSettings::for_worktree(SERVER, worktree)

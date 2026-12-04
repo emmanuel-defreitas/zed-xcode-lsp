@@ -99,7 +99,7 @@ fn ensure_build_server(root: &Path) -> Result<bool, String> {
     Ok(true)
 }
 
-/// `xcode-lsp sourcekit [--root DIR] [-- ARGS]`: becomes sourcekit-lsp, after making
+/// `zed-xcode-lsp sourcekit [--root DIR] [-- ARGS]`: becomes sourcekit-lsp, after making
 /// sure an Xcode project has the build server configuration it needs, so that
 /// completion works on the first start.
 pub fn sourcekit(args: &[String]) -> i32 {
@@ -113,14 +113,14 @@ pub fn sourcekit(args: &[String]) -> i32 {
         .or_else(|| std::env::current_dir().ok())
         .unwrap_or_default();
     match ensure_build_server(&root) {
-        Ok(true) => eprintln!("xcode-lsp: wrote {BUILD_SERVER} for sourcekit-lsp and added it to .gitignore"),
+        Ok(true) => eprintln!("zed-xcode-lsp: wrote {BUILD_SERVER} for sourcekit-lsp and added it to .gitignore"),
         Ok(false) => {}
-        Err(err) => eprintln!("xcode-lsp: no {BUILD_SERVER}, so completion will be limited: {err}"),
+        Err(err) => eprintln!("zed-xcode-lsp: no {BUILD_SERVER}, so completion will be limited: {err}"),
     }
     // `exec` returns only when the program could not be started.
     let _ = Command::new("sourcekit-lsp").args(passed).exec();
     let err = Command::new("/usr/bin/xcrun").arg("sourcekit-lsp").args(passed).exec();
-    eprintln!("xcode-lsp: could not start sourcekit-lsp: {err}");
+    eprintln!("zed-xcode-lsp: could not start sourcekit-lsp: {err}");
     5
 }
 
@@ -377,7 +377,7 @@ fn offer_hot_reload_setup(root: &Path) {
     eprintln!();
 }
 
-/// `xcode-lsp run [--hot] [ARGS]`: `sweetpad run`, which with `--hot` first makes
+/// `zed-xcode-lsp run [--hot] [ARGS]`: `sweetpad run`, which with `--hot` first makes
 /// sure SwiftUI views can be redrawn.
 pub fn run(args: &[String]) -> i32 {
     let root = std::env::current_dir().unwrap_or_default();
@@ -387,7 +387,7 @@ pub fn run(args: &[String]) -> i32 {
     let args = with_xcodebuild_tail(args);
     eprintln!("$ sweetpad run {}", args.join(" "));
     let err = Command::new("sweetpad").arg("run").args(&args).exec();
-    eprintln!("xcode-lsp: could not start sweetpad: {err}");
+    eprintln!("zed-xcode-lsp: could not start sweetpad: {err}");
     5
 }
 
@@ -406,7 +406,7 @@ mod tests {
 
     #[test]
     fn gitignore_gains_only_the_missing_patterns() {
-        let root = std::env::temp_dir().join(format!("xcode-lsp-ignore-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("zed-xcode-lsp-ignore-{}", std::process::id()));
         std::fs::create_dir_all(&root).unwrap();
         std::fs::write(root.join(".gitignore"), "build/\n/.bsp").unwrap();
         let patterns = [".bsp/".to_string(), "/buildServer.json".to_string()];

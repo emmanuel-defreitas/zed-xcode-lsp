@@ -35,27 +35,27 @@
         "tags": ["swift-testing-bare-func"]
     },
 
-    // Xcode projects, through sweetpad. `xcode-lsp test` adds the test target, which
-    // these tags cannot know, and `xcode-lsp run --hot` offers to set up hot reload
-    // for SwiftUI when no view has it. The command is `xcode-lsp` from PATH, else the
+    // Xcode projects, through sweetpad. `zed-xcode-lsp test` adds the test target, which
+    // these tags cannot know, and `zed-xcode-lsp run --hot` offers to set up hot reload
+    // for SwiftUI when no view has it. The command is `zed-xcode-lsp` from PATH, else the
     // copy the extension downloaded into its work directory.
     {
         "label": "Xcode: test $ZED_CUSTOM_SWIFT_TEST_CLASS",
-        "command": "\"$(command -v xcode-lsp || echo \"$HOME/Library/Application Support/Zed/extensions/work/zed-xcode-lsp/xcode-lsp/xcode-lsp\")\"",
+        "command": "\"$(command -v zed-xcode-lsp || echo \"$HOME/Library/Application Support/Zed/extensions/work/zed-xcode-lsp/zed-xcode-lsp/zed-xcode-lsp\")\"",
         "args": ["test", "--file", "$ZED_FILE", "--class", "$ZED_CUSTOM_SWIFT_TEST_CLASS"],
         "cwd": "$ZED_WORKTREE_ROOT",
         "tags": ["swift-xctest-class"]
     },
     {
         "label": "Xcode: test $ZED_CUSTOM_SWIFT_TEST_CLASS",
-        "command": "\"$(command -v xcode-lsp || echo \"$HOME/Library/Application Support/Zed/extensions/work/zed-xcode-lsp/xcode-lsp/xcode-lsp\")\"",
+        "command": "\"$(command -v zed-xcode-lsp || echo \"$HOME/Library/Application Support/Zed/extensions/work/zed-xcode-lsp/zed-xcode-lsp/zed-xcode-lsp\")\"",
         "args": ["test", "--file", "$ZED_FILE", "--class", "$ZED_CUSTOM_SWIFT_TEST_CLASS", "--swift-testing"],
         "cwd": "$ZED_WORKTREE_ROOT",
         "tags": ["swift-testing-suite"]
     },
     {
         "label": "Xcode: test $ZED_CUSTOM_SWIFT_TEST_CLASS.$ZED_CUSTOM_SWIFT_TEST_FUNC",
-        "command": "\"$(command -v xcode-lsp || echo \"$HOME/Library/Application Support/Zed/extensions/work/zed-xcode-lsp/xcode-lsp/xcode-lsp\")\"",
+        "command": "\"$(command -v zed-xcode-lsp || echo \"$HOME/Library/Application Support/Zed/extensions/work/zed-xcode-lsp/zed-xcode-lsp/zed-xcode-lsp\")\"",
         "args": [
             "test", "--file", "$ZED_FILE",
             "--class", "$ZED_CUSTOM_SWIFT_TEST_CLASS",
@@ -66,7 +66,7 @@
     },
     {
         "label": "Xcode: test $ZED_CUSTOM_SWIFT_TEST_CLASS.$ZED_CUSTOM_SWIFT_TEST_FUNC",
-        "command": "\"$(command -v xcode-lsp || echo \"$HOME/Library/Application Support/Zed/extensions/work/zed-xcode-lsp/xcode-lsp/xcode-lsp\")\"",
+        "command": "\"$(command -v zed-xcode-lsp || echo \"$HOME/Library/Application Support/Zed/extensions/work/zed-xcode-lsp/zed-xcode-lsp/zed-xcode-lsp\")\"",
         "args": [
             "test", "--file", "$ZED_FILE",
             "--class", "$ZED_CUSTOM_SWIFT_TEST_CLASS",
@@ -78,14 +78,14 @@
     },
     {
         "label": "Xcode: test $ZED_CUSTOM_SWIFT_TEST_FUNC",
-        "command": "\"$(command -v xcode-lsp || echo \"$HOME/Library/Application Support/Zed/extensions/work/zed-xcode-lsp/xcode-lsp/xcode-lsp\")\"",
+        "command": "\"$(command -v zed-xcode-lsp || echo \"$HOME/Library/Application Support/Zed/extensions/work/zed-xcode-lsp/zed-xcode-lsp/zed-xcode-lsp\")\"",
         "args": ["test", "--file", "$ZED_FILE", "--func", "$ZED_CUSTOM_SWIFT_TEST_FUNC", "--swift-testing"],
         "cwd": "$ZED_WORKTREE_ROOT",
         "tags": ["swift-testing-bare-func"]
     },
     {
         "label": "Xcode: run with hot reload",
-        "command": "\"$(command -v xcode-lsp || echo \"$HOME/Library/Application Support/Zed/extensions/work/zed-xcode-lsp/xcode-lsp/xcode-lsp\")\"",
+        "command": "\"$(command -v zed-xcode-lsp || echo \"$HOME/Library/Application Support/Zed/extensions/work/zed-xcode-lsp/zed-xcode-lsp/zed-xcode-lsp\")\"",
         "args": ["run", "--hot"],
         "cwd": "$ZED_WORKTREE_ROOT",
         "save": "all",

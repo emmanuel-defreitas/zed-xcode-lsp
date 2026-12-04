@@ -462,18 +462,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3ad82d2a33cdc9674dc7465672f271e096168fcdbe0f799d9e6db8c5892679dc"
 
 [[package]]
-name = "xcode-lsp"
-version = "0.0.1"
-dependencies = [
- "crossbeam-channel",
- "lsp-server",
- "serde_json",
- "tree-sitter",
- "tree-sitter-swift",
- "url",
-]
-
-[[package]]
 name = "yoke"
 version = "0.8.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -494,6 +482,18 @@ dependencies = [
  "quote",
  "syn",
  "synstructure",
+]
+
+[[package]]
+name = "zed-xcode-lsp"
+version = "0.0.2"
+dependencies = [
+ "crossbeam-channel",
+ "lsp-server",
+ "serde_json",
+ "tree-sitter",
+ "tree-sitter-swift",
+ "url",
 ]
 
 [[package]]

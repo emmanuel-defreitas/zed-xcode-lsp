@@ -16,10 +16,10 @@ impl SourceKitLsp {
         Self {}
     }
 
-    /// Starts sourcekit-lsp through `xcode-lsp sourcekit`, which first makes sure
+    /// Starts sourcekit-lsp through `zed-xcode-lsp sourcekit`, which first makes sure
     /// an Xcode project has a build server configuration, so completion works on
     /// the first start. A binary set in `lsp.sourcekit-lsp.binary.path` is used
-    /// as it is, and without `xcode-lsp` the toolchain's server is started directly.
+    /// as it is, and without `zed-xcode-lsp` the toolchain's server is started directly.
     pub fn language_server_command(
         &mut self,
         language_server_id: &LanguageServerId,

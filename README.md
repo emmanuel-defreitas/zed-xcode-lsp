@@ -9,13 +9,13 @@ installed together.
 | Feature | Provided by |
 |---|---|
 | Syntax, outline, gutter test buttons | the Swift language in `languages/swift` |
-| Completion, hover, go-to-definition | sourcekit-lsp, started through `xcode-lsp sourcekit` |
-| Whole-project build errors and warnings | `xcode-lsp`, from `sweetpad build` |
-| Lint, with quick fixes | `xcode-lsp`, from `swiftlint` on open and save |
-| Build / Run / Run Test code lenses | `xcode-lsp` |
-| Test and hot-reload tasks | `languages/swift/tasks.json`, calling `xcode-lsp test` and `xcode-lsp run --hot` |
-| Hot-reload setup for SwiftUI views | `xcode-lsp run --hot`, hints, and a code action |
-| Debugging | `Xcode` adapter (`sweetpad dap`) for schemes, `Swift` adapter (`lldb-dap`) for packages |
+| Completion, hover, go-to-definition | sourcekit-lsp, started through `zed-xcode-lsp sourcekit` |
+| Whole-project build errors and warnings | `zed-xcode-lsp`, from `sweetpad build` |
+| Lint, with quick fixes | `zed-xcode-lsp`, from `swiftlint` on open and save |
+| Build / Run / Run Test code lenses | `zed-xcode-lsp` |
+| Test and hot-reload tasks | `languages/swift/tasks.json`, calling `zed-xcode-lsp test` and `zed-xcode-lsp run --hot` |
+| Hot-reload setup for SwiftUI views | `zed-xcode-lsp run --hot`, hints, and a code action |
+| Debugging | `zed-xcode-lsp` adapter (`sweetpad dap`) for schemes, `Swift` adapter (`lldb-dap`) for packages |
 
 ## Requirements
 
@@ -29,13 +29,13 @@ installed together.
 
 In Zed run `zed: install dev extension` and pick this directory. It is listed as
 `zed-xcode-lsp`. The extension finds
-`xcode-lsp` in this order: `lsp.xcode-lsp.binary.path` from settings, `xcode-lsp` on `PATH`,
+`zed-xcode-lsp` in this order: `lsp.zed-xcode-lsp.binary.path` from settings, `zed-xcode-lsp` on `PATH`,
 then the latest release from this repository, which it downloads on first use.
 
 To use a build of your own instead:
 
 ```sh
-cargo install --path crates/xcode-lsp     # puts xcode-lsp on PATH
+cargo install --path crates/zed-xcode-lsp     # puts zed-xcode-lsp on PATH
 ```
 
 ## Settings
@@ -44,7 +44,7 @@ cargo install --path crates/xcode-lsp     # puts xcode-lsp on PATH
 {
   "code_lens": "on",
   "lsp": {
-    "xcode-lsp": {
+    "zed-xcode-lsp": {
       "initialization_options": { "buildOnSave": false, "suggestInjection": true }
     }
   }
@@ -56,12 +56,12 @@ cargo install --path crates/xcode-lsp     # puts xcode-lsp on PATH
 - `buildOnSave` rebuilds on every save. It is off by default because Xcode builds are slow.
 - `suggestInjection` flags SwiftUI views that sweetpad's hot reload cannot redraw. When
   unset it follows the project: on if `sweetpad.toml` has `[run] hot = true`, off otherwise.
-- `lsp.xcode-lsp.binary.path` points at a specific `xcode-lsp` binary.
+- `lsp.zed-xcode-lsp.binary.path` points at a specific `zed-xcode-lsp` binary.
 
 ## Using it
 
 - Open a folder containing an `.xcodeproj` or `.xcworkspace`. sourcekit-lsp is started
-  through `xcode-lsp sourcekit`, which first has sweetpad write `buildServer.json` in the
+  through `zed-xcode-lsp sourcekit`, which first has sweetpad write `buildServer.json` in the
   project root if the project has no build server configuration, and adds it to
   `.gitignore`. Completion therefore works on the first start, with nothing to accept. The
   file is in the root and not in `.bsp/` because sourcekit-lsp asks you to trust the
@@ -79,9 +79,9 @@ cargo install --path crates/xcode-lsp     # puts xcode-lsp on PATH
   "Fix all auto-fixable swiftlint issues in this file". The fix is applied to the open
   buffer as one undoable edit; it covers only the rules swiftlint can correct itself.
 - The gutter test buttons list "Xcode: test …" next to `swift test`. The Xcode entries run
-  `xcode-lsp test`, which works out the test target and calls `sweetpad test`.
+  `zed-xcode-lsp test`, which works out the test target and calls `sweetpad test`.
 - The task "Xcode: run with hot reload" (`task: spawn` in a Swift file) runs
-  `xcode-lsp run --hot`. When no SwiftUI view in the app has `@ObserveInjection` or
+  `zed-xcode-lsp run --hot`. When no SwiftUI view in the app has `@ObserveInjection` or
   `.enableInjection()`, it first explains in the terminal what hot reload needs, lists the
   views, and asks whether to set it up: it then adds the Inject package to the app target
   and the annotations to every view, and starts `sweetpad run --hot`. Once any view has the
@@ -99,7 +99,7 @@ cargo install --path crates/xcode-lsp     # puts xcode-lsp on PATH
 - To debug, add to `.zed/debug.json`:
 
   ```json
-  [{ "label": "Debug app", "adapter": "Xcode", "request": "launch", "cwd": "$ZED_WORKTREE_ROOT" }]
+  [{ "label": "Debug app", "adapter": "zed-xcode-lsp", "request": "launch", "cwd": "$ZED_WORKTREE_ROOT" }]
   ```
 
   sweetpad builds the remembered scheme and launches its app under lldb.
@@ -115,7 +115,7 @@ cargo install --path crates/xcode-lsp     # puts xcode-lsp on PATH
   Xcode project, where the Xcode entries fail with "sweetpad found no project here".
 - The Tuist path edits a target written as `.target(name: "…", product: …)` in a
   `Project.swift`. Targets built by helper functions have to be edited by hand.
-- When Xcode's build location is Shared or Custom, `xcode-lsp` passes
+- When Xcode's build location is Shared or Custom, `zed-xcode-lsp` passes
   `-IDEBuildLocationStyle=Unique` to its builds, runs and tests, because sweetpad (0.1.36)
   looks for the app in the per-project folder and the launch fails otherwise. `sweetpad`
   typed by hand needs `-- -IDEBuildLocationStyle=Unique` in that case.
@@ -136,9 +136,9 @@ cargo install --path crates/xcode-lsp     # puts xcode-lsp on PATH
 ## Development
 
 ```sh
-cd crates/xcode-lsp && cargo test          # parser tests
+cd crates/zed-xcode-lsp && cargo test          # parser tests
 cargo build --target wasm32-wasip2         # the extension, from the repository root
-scripts/release.sh                         # build, tag and publish xcode-lsp at its Cargo.toml version
+scripts/release.sh                         # build, tag and publish zed-xcode-lsp at its Cargo.toml version
 ```
 
 The extension downloads the release asset named `*macos-universal.tar.gz` without signing
