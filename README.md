@@ -66,6 +66,10 @@ cargo install --path crates/zed-xcode-lsp     # puts zed-xcode-lsp on PATH
   `.gitignore`. Completion therefore works on the first start, with nothing to accept. The
   file is in the root and not in `.bsp/` because sourcekit-lsp asks you to trust the
   workspace before it reads `.bsp/`. An existing `.bsp/` configuration is left in charge.
+- Before it can index, sourcekit-lsp has sweetpad build the targets, which takes minutes
+  the first time. The status bar shows it as "Preparing Xcode targets" with the target and
+  the time so far. For that, the `buildServer.json` starts sweetpad's build server through
+  `zed-xcode-lsp bsp`, and one written by an earlier version is updated on the next start.
 - Code actions (`cmd-.`) in a Swift file, offered only where they apply:
   - Build, Select Scheme, Select Destination: the file is compiled by a target.
   - Run: the file is compiled by a target that is not a test target.

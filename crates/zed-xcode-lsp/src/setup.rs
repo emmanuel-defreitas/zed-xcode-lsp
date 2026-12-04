@@ -81,7 +81,13 @@ fn ignore_in_git(root: &Path, patterns: &[String]) -> Result<(), String> {
 /// Returns whether a file was written.
 fn ensure_build_server(root: &Path) -> Result<bool, String> {
     let in_bsp = std::fs::read_dir(root.join(".bsp")).is_ok_and(|mut entries| entries.next().is_some());
-    if in_bsp || root.join(BUILD_SERVER).exists() {
+    if in_bsp {
+        return Ok(false);
+    }
+    if root.join(BUILD_SERVER).exists() {
+        // One written before prepares were reported, or by a copy of this program
+        // that has since moved.
+        report_prepares(&root.join(BUILD_SERVER))?;
         return Ok(false);
     }
     if !envelope_ok(&sweetpad_json(root, &["project", "info"])) {
@@ -95,8 +101,75 @@ fn ensure_build_server(root: &Path) -> Result<bool, String> {
     if !path.exists() {
         return Ok(false); // A Swift package: sourcekit-lsp supports it natively.
     }
+    report_prepares(&path)?;
     ignore_in_git(root, &[format!("/{BUILD_SERVER}")])?;
     Ok(true)
+}
+
+/// The `argv` a sweetpad `buildServer.json` should have so that this program sits
+/// in front of the build server (`zed-xcode-lsp bsp -- sweetpad bsp serve …`), or
+/// `None` when it already has it or the file is another build server's.
+fn reporting_argv(config: &Value, exe: &str) -> Option<Vec<Value>> {
+    let argv = config.get("argv")?.as_array()?;
+    let text = |at: usize| argv.get(at).and_then(Value::as_str);
+    let ours = text(1) == Some("bsp")
+        && text(2) == Some("--")
+        && text(0).is_some_and(|program| Path::new(program).file_name() == Path::new(exe).file_name());
+    if ours {
+        return (text(0) != Some(exe)).then(|| {
+            let mut moved = argv.clone();
+            moved[0] = Value::from(exe);
+            moved
+        });
+    }
+    if config.get("name").and_then(Value::as_str) != Some("sweetpad") {
+        return None;
+    }
+    let mut wrapped = vec![Value::from(exe), Value::from("bsp"), Value::from("--")];
+    wrapped.extend(argv.iter().cloned());
+    Some(wrapped)
+}
+
+/// Puts `zed-xcode-lsp bsp` in front of sweetpad's build server in `buildServer.json`,
+/// so that the builds it runs to prepare the index show as progress in the editor.
+fn report_prepares(path: &Path) -> Result<(), String> {
+    let Ok(exe) = std::env::current_exe() else { return Ok(()) };
+    let Some(mut config) = std::fs::read_to_string(path).ok().and_then(|text| serde_json::from_str::<Value>(&text).ok())
+    else {
+        return Ok(());
+    };
+    let Some(argv) = reporting_argv(&config, &exe.to_string_lossy()) else { return Ok(()) };
+    config["argv"] = Value::Array(argv);
+    let text = serde_json::to_string_pretty(&config).map_err(|err| err.to_string())?;
+    std::fs::write(path, text + "\n").map_err(|err| format!("could not update {}: {err}", path.display()))
+}
+
+#[cfg(test)]
+mod build_server_tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn a_sweetpad_build_server_is_wrapped_once() {
+        let exe = "/opt/bin/zed-xcode-lsp";
+        let plain = json!({ "name": "sweetpad", "argv": ["/opt/homebrew/bin/sweetpad", "bsp", "serve", "--workspace", "/p/App.xcworkspace"] });
+        let wrapped = reporting_argv(&plain, exe).unwrap();
+        let expected = json!([exe, "bsp", "--", "/opt/homebrew/bin/sweetpad", "bsp", "serve", "--workspace", "/p/App.xcworkspace"]);
+        assert_eq!(Value::Array(wrapped.clone()), expected);
+        let done = json!({ "name": "sweetpad", "argv": wrapped });
+        assert!(reporting_argv(&done, exe).is_none());
+        // The program was installed somewhere else since: only its path changes.
+        let moved = reporting_argv(&done, "/new/zed-xcode-lsp").unwrap();
+        assert_eq!(moved[0], "/new/zed-xcode-lsp");
+        assert_eq!(moved.len(), 8);
+    }
+
+    #[test]
+    fn another_build_server_is_left_alone() {
+        let other = json!({ "name": "xcode build server", "argv": ["/usr/local/bin/xcode-build-server"] });
+        assert!(reporting_argv(&other, "/opt/bin/zed-xcode-lsp").is_none());
+        assert!(reporting_argv(&json!({ "name": "sweetpad" }), "/opt/bin/zed-xcode-lsp").is_none());
+    }
 }
 
 /// `zed-xcode-lsp sourcekit [--root DIR] [-- ARGS]`: becomes sourcekit-lsp, after making

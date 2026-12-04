@@ -1,0 +1,79 @@
+name: PR
+
+# Gates every pull request. Required status checks: `guard`, `check`, and the
+# `Detect hardcoded secrets` job from secret-scan.yml.
+#
+#   guard   always (also on drafts): base branch, branch name, PR title
+#   test    ready PRs: the language server's tests and lints, and the extension's WASM build
+#   check   ready PRs: roll-up of test; this is the name the rulesets require
+
+on:
+  pull_request:
+    types: [opened, reopened, ready_for_review, synchronize, edited]
+
+concurrency:
+  group: pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  guard:
+    name: guard
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Check base, branch name and title
+        env:
+          BASE: ${{ github.event.pull_request.base.ref }}
+          HEAD: ${{ github.head_ref }}
+          TITLE: ${{ github.event.pull_request.title }}
+        run: scripts/pr-guard.sh
+
+  test:
+    name: test
+    if: ${{ !github.event.pull_request.draft }}
+    # The language server is a macOS tool: it starts sweetpad, xcrun and sourcekit-lsp.
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Rust toolchain
+        uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
+        with:
+          toolchain: stable
+          components: clippy
+          targets: wasm32-wasip2
+
+      - name: Cache Cargo
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          workspaces: |
+            . -> target
+            crates/zed-xcode-lsp -> target
+
+      - name: Test the language server
+        working-directory: crates/zed-xcode-lsp
+        run: cargo test --locked
+
+      - name: Lint the language server
+        working-directory: crates/zed-xcode-lsp
+        run: cargo clippy --locked -- -D warnings
+
+      - name: Build the extension
+        run: cargo build --locked --target wasm32-wasip2
+
+  check:
+    name: check
+    needs: [test]
+    if: ${{ always() && !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require every upstream job to succeed
+        env:
+          TEST: ${{ needs.test.result }}
+        run: |
+          echo "test=$TEST"
+          [ "$TEST" = success ] || { echo "::error::an upstream job did not succeed ($TEST)"; exit 1; }
