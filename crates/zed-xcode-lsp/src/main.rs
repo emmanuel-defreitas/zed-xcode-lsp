@@ -4,6 +4,7 @@
 //! whole-project build issues from sweetpad, swiftlint diagnostics, and code lenses
 //! that build, run and test through sweetpad.
 
+mod bsp;
 mod parse;
 mod setup;
 mod syntax;
@@ -98,6 +99,7 @@ fn main() {
         Some("test") => std::process::exit(run_gutter_test(&args[1..])),
         Some("run") => std::process::exit(setup::run(&args[1..])),
         Some("sourcekit") => std::process::exit(setup::sourcekit(&args[1..])),
+        Some("bsp") => std::process::exit(bsp::serve(&args[1..])),
         _ => {}
     }
     let (conn, io_threads) = Connection::stdio();
