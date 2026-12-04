@@ -31,7 +31,7 @@ fn last_identifier<'a>(node: Node, src: &'a str) -> Option<&'a str> {
     if node.kind() == "type_identifier" {
         return Some(&src[node.byte_range()]);
     }
-    let last = named_children(node).into_iter().filter(|n| n.kind() == "type_identifier").last()?;
+    let last = named_children(node).into_iter().rfind(|n| n.kind() == "type_identifier")?;
     Some(&src[last.byte_range()])
 }
 
