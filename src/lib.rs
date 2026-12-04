@@ -12,7 +12,7 @@ use sourcekit::SourceKitLsp;
 use zed_extension_api::{
     self as zed,
     lsp::{Completion, Symbol},
-    settings::LspSettings, CodeLabel, DebugAdapterBinary, DebugConfig, DebugRequest,
+    settings::LspSettings, CodeLabel, DownloadedFileType, GithubReleaseOptions, LanguageServerInstallationStatus, DebugAdapterBinary, DebugConfig, DebugRequest,
     DebugScenario, DebugTaskDefinition, LanguageServerId, Result,
     StartDebuggingRequestArguments, StartDebuggingRequestArgumentsRequest, TaskTemplate, Worktree,
 };
@@ -22,17 +22,65 @@ const ADAPTER: &str = "Xcode";
 /// lldb-dap, for Swift packages and plain executables.
 const SWIFT_ADAPTER: &str = "Swift";
 
+/// Where releases of `xcode-lsp` are published.
+const REPOSITORY: &str = "emmanuel-defreitas/zed-xcode-lsp";
+/// The release asset for macOS: a gzipped tar holding the `xcode-lsp` binary.
+const ASSET_SUFFIX: &str = "macos-universal.tar.gz";
+/// The downloaded binary, inside the extension's work directory. The bundled
+/// tasks (languages/swift/tasks.json) look for it at this path too.
+const DOWNLOAD_DIR: &str = "xcode-lsp";
+const DOWNLOADED: &str = "xcode-lsp/xcode-lsp";
+const DOWNLOADED_VERSION: &str = "xcode-lsp/.version";
+
 struct XcodeExtension {
     sourcekit: SourceKitLsp,
 }
 
-/// The `xcode-lsp` binary: the configured one, else the one on PATH.
-fn xcode_lsp_path(worktree: &Worktree) -> Option<String> {
-    LspSettings::for_worktree(SERVER, worktree)
+/// Downloads the latest released `xcode-lsp` unless it is already here, and
+/// returns its path. A copy from an earlier run is used when GitHub cannot be
+/// reached.
+fn downloaded_xcode_lsp(language_server_id: &LanguageServerId) -> Result<String> {
+    let have = std::fs::metadata(DOWNLOADED).is_ok_and(|file| file.is_file());
+    zed::set_language_server_installation_status(language_server_id, &LanguageServerInstallationStatus::CheckingForUpdate);
+    let options = GithubReleaseOptions { require_assets: true, pre_release: false };
+    let release = match zed::latest_github_release(REPOSITORY, options) {
+        Ok(release) => release,
+        Err(_) if have => return Ok(DOWNLOADED.to_string()),
+        Err(err) => {
+            return Err(format!(
+                "{SERVER} is not on PATH and could not be downloaded from github.com/{REPOSITORY}: {err}. \
+                 Build it with `cargo install --path crates/xcode-lsp`, or set lsp.{SERVER}.binary.path in settings."
+            ))
+        }
+    };
+    if have && std::fs::read_to_string(DOWNLOADED_VERSION).is_ok_and(|version| version.trim() == release.version) {
+        return Ok(DOWNLOADED.to_string());
+    }
+    let asset = release
+        .assets
+        .iter()
+        .find(|asset| asset.name.ends_with(ASSET_SUFFIX))
+        .ok_or_else(|| format!("release {} of {REPOSITORY} has no *{ASSET_SUFFIX} asset", release.version))?;
+    zed::set_language_server_installation_status(language_server_id, &LanguageServerInstallationStatus::Downloading);
+    let _ = std::fs::remove_dir_all(DOWNLOAD_DIR);
+    zed::download_file(&asset.download_url, DOWNLOAD_DIR, DownloadedFileType::GzipTar)
+        .map_err(|err| format!("could not download {}: {err}", asset.name))?;
+    zed::make_file_executable(DOWNLOADED)?;
+    std::fs::write(DOWNLOADED_VERSION, &release.version).map_err(|err| err.to_string())?;
+    Ok(DOWNLOADED.to_string())
+}
+
+/// The `xcode-lsp` binary: the configured one, else the one on PATH, else the
+/// released one, downloaded on first use.
+fn xcode_lsp_path(language_server_id: &LanguageServerId, worktree: &Worktree) -> Result<String> {
+    let configured = LspSettings::for_worktree(SERVER, worktree)
         .ok()
         .and_then(|settings| settings.binary)
-        .and_then(|binary| binary.path)
-        .or_else(|| worktree.which(SERVER))
+        .and_then(|binary| binary.path);
+    match configured.or_else(|| worktree.which(SERVER)) {
+        Some(path) => Ok(path),
+        None => downloaded_xcode_lsp(language_server_id),
+    }
 }
 
 /// lldb-dap from swiftly, the Xcode toolchain, or PATH.
@@ -62,20 +110,13 @@ impl zed::Extension for XcodeExtension {
         worktree: &Worktree,
     ) -> Result<zed::Command> {
         if language_server_id.as_ref() == SourceKitLsp::SERVER_ID {
-            let xcode_lsp = xcode_lsp_path(worktree);
+            let xcode_lsp = xcode_lsp_path(language_server_id, worktree).ok();
             return self.sourcekit.language_server_command(language_server_id, worktree, xcode_lsp);
         }
         let binary = LspSettings::for_worktree(SERVER, worktree)
             .ok()
             .and_then(|settings| settings.binary);
-        let command = xcode_lsp_path(worktree)
-            .ok_or_else(|| {
-                format!(
-                    "{SERVER} was not found on PATH. Build it with \
-                     `cargo install --path crates/xcode-lsp` from this extension's repository, \
-                     or set lsp.{SERVER}.binary.path in settings."
-                )
-            })?;
+        let command = xcode_lsp_path(language_server_id, worktree)?;
         Ok(zed::Command {
             command,
             args: binary.and_then(|binary| binary.arguments).unwrap_or_default(),

@@ -23,15 +23,19 @@ installed together.
 - Xcode, for sourcekit-lsp
 - `sweetpad` on `PATH` (`brew install sweetpad-dev/tap/sweetpad`)
 - `swiftlint` on `PATH`, if you want lint diagnostics
-- Rust via rustup, to build the language server and the extension
+- Rust via rustup, to build the extension (and the language server, if you build it yourself)
 
 ## Install
+
+In Zed run `zed: install dev extension` and pick this directory. The extension finds
+`xcode-lsp` in this order: `lsp.xcode-lsp.binary.path` from settings, `xcode-lsp` on `PATH`,
+then the latest release from this repository, which it downloads on first use.
+
+To use a build of your own instead:
 
 ```sh
 cargo install --path crates/xcode-lsp     # puts xcode-lsp on PATH
 ```
-
-Then in Zed run `zed: install dev extension` and pick this directory.
 
 ## Settings
 
@@ -133,4 +137,8 @@ Then in Zed run `zed: install dev extension` and pick this directory.
 ```sh
 cd crates/xcode-lsp && cargo test          # parser tests
 cargo build --target wasm32-wasip2         # the extension, from the repository root
+scripts/release.sh                         # build, tag and publish xcode-lsp at its Cargo.toml version
 ```
+
+The extension downloads the release asset named `*macos-universal.tar.gz` without signing
+in, so releases have to be readable anonymously: that requires a public repository.
