@@ -1,0 +1,15 @@
+{
+  "originHash" : "19d819da262578c3cae15c1e84f4be2343a58b234ddc95b49add16088754b991",
+  "pins" : [
+    {
+      "identity" : "inject",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/krzysztofzablocki/Inject",
+      "state" : {
+        "revision" : "f53380e986a8b056e37d7ce9ca68de610b8415ef",
+        "version" : "1.6.0"
+      }
+    }
+  ],
+  "version" : 3
+}

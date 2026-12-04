@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "sweetpad": {
+      "commit": "0e0ea1ffa1c3a526dcc48bb8ca980b34e366b3ad",
+      "computedHash": "9c97b02ee9e61098589300ac52ccfc11f99c45a87e0be4adbe9702dbef02b325",
+      "skillPath": "skills/sweetpad/SKILL.md",
+      "source": "sweetpad-dev/sweetpad",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

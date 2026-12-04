@@ -1,0 +1,39 @@
+{
+  "type": "object",
+  "description": "A debug session served by `sweetpad dap`. With no `program`, sweetpad builds and launches the project's remembered scheme.",
+  "properties": {
+    "request": {
+      "type": "string",
+      "enum": ["launch", "attach"],
+      "default": "launch"
+    },
+    "cwd": {
+      "type": "string",
+      "description": "Project directory sweetpad resolves the workspace from",
+      "default": "${ZED_WORKTREE_ROOT}"
+    },
+    "program": {
+      "type": "string",
+      "description": "Path to a binary to debug instead of the scheme's product"
+    },
+    "args": {
+      "type": "array",
+      "description": "Command-line arguments passed to the program",
+      "items": { "type": "string" },
+      "default": []
+    },
+    "env": {
+      "type": "object",
+      "description": "Additional environment variables for the debugged process",
+      "default": {}
+    },
+    "pid": {
+      "type": "integer",
+      "description": "Process to attach to, for an attach request"
+    },
+    "stopOnEntry": {
+      "type": "boolean",
+      "default": false
+    }
+  }
+}

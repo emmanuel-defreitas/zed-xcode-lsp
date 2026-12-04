@@ -1,0 +1,18 @@
+[package]
+name = "xcode-lsp"
+version = "0.0.1"
+edition = "2021"
+publish = false
+description = "Language server that surfaces sweetpad builds, swiftlint and code lenses for Xcode projects"
+
+[dependencies]
+crossbeam-channel = "0.5"
+lsp-server = "0.7"
+serde_json = "1"
+tree-sitter = "0.27.2"
+tree-sitter-swift = "0.7.4"
+url = "2"
+
+# Standalone: the extension crate at the repository root builds for wasm32-wasip2,
+# this one builds for the host.
+[workspace]

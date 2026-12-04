@@ -1,0 +1,39 @@
+id = "xcode"
+name = "Xcode"
+version = "0.0.1"
+schema_version = 1
+authors = ["zed-xcode-lsp contributors"]
+description = "Swift and Xcode projects: completion from sourcekit-lsp, and builds, tests, hot reload, swiftlint and debugging through sweetpad. Replaces the Swift extension."
+
+# The Swift language and sourcekit-lsp come from Zed's Swift extension
+# (zed-extensions/swift 0.4.11, Apache-2.0, licenses/zed-extensions-swift-LICENSE),
+# so this extension works on its own. The two must not be installed together.
+[grammars.swift]
+repository = "https://github.com/alex-pinkus/tree-sitter-swift"
+commit = "33e56e4e2a6455f3fd4e04cfe5c7a314d498612d"
+
+[language_servers.sourcekit-lsp]
+name = "sourcekit-lsp"
+languages = ["Swift", "C", "C++", "Objective-C", "Objective-C++"]
+
+[language_servers.sourcekit-lsp.language_ids]
+Swift = "swift"
+C = "c"
+"C++" = "cpp"
+"Objective-C" = "objective-c"
+"Objective-C++" = "objective-cpp"
+
+[language_servers.xcode-lsp]
+name = "Xcode LSP"
+languages = ["Swift"]
+
+[language_servers.xcode-lsp.language_ids]
+Swift = "swift"
+
+[debug_adapters.Xcode]
+schema_path = "debug_adapter_schemas/Xcode.json"
+
+[debug_adapters.Swift]
+schema_path = "debug_adapter_schemas/Swift.json"
+
+[debug_locators.xcode-sweetpad]

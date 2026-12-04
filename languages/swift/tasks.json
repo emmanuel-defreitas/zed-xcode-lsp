@@ -1,0 +1,94 @@
+[
+    // The first component of a test specifier is the test target name. Since we don't
+    // know that here, our filters match any leading word.
+    //
+    // Test specifiers can be listed with "swift test list".
+
+    {
+        "label": "$ZED_CUSTOM_SWIFT_TEST_CLASS test",
+        "command": "swift",
+        "args": ["test", "--package-path", "$ZED_DIRNAME", "--filter", "'^\\w+\\.$ZED_CUSTOM_SWIFT_TEST_CLASS/'"],
+        "tags": ["swift-xctest-class", "swift-testing-suite"]
+    },
+    {
+        "label": "$ZED_CUSTOM_SWIFT_TEST_CLASS.$ZED_CUSTOM_SWIFT_TEST_FUNC test",
+        "command": "swift",
+        "args": [
+            "test",
+            "--package-path",
+            "$ZED_DIRNAME",
+            "--filter",
+            "'^\\w+\\.$ZED_CUSTOM_SWIFT_TEST_CLASS/$ZED_CUSTOM_SWIFT_TEST_FUNC\\b'"
+        ],
+        "tags": ["swift-xctest-func", "swift-testing-member-func"]
+    },
+    {
+        "label": "$ZED_CUSTOM_SWIFT_TEST_FUNC test",
+        "command": "swift",
+        "args": [
+            "test",
+            "--package-path",
+            "$ZED_DIRNAME",
+            "--filter",
+            "'^\\w+\\.$ZED_CUSTOM_SWIFT_TEST_FUNC\\b'"
+        ],
+        "tags": ["swift-testing-bare-func"]
+    },
+
+    // Xcode projects, through sweetpad. `xcode-lsp test` adds the test target, which
+    // these tags cannot know, and `xcode-lsp run --hot` offers to set up hot reload
+    // for SwiftUI when no view has it.
+    {
+        "label": "Xcode: test $ZED_CUSTOM_SWIFT_TEST_CLASS",
+        "command": "xcode-lsp",
+        "args": ["test", "--file", "$ZED_FILE", "--class", "$ZED_CUSTOM_SWIFT_TEST_CLASS"],
+        "cwd": "$ZED_WORKTREE_ROOT",
+        "tags": ["swift-xctest-class"]
+    },
+    {
+        "label": "Xcode: test $ZED_CUSTOM_SWIFT_TEST_CLASS",
+        "command": "xcode-lsp",
+        "args": ["test", "--file", "$ZED_FILE", "--class", "$ZED_CUSTOM_SWIFT_TEST_CLASS", "--swift-testing"],
+        "cwd": "$ZED_WORKTREE_ROOT",
+        "tags": ["swift-testing-suite"]
+    },
+    {
+        "label": "Xcode: test $ZED_CUSTOM_SWIFT_TEST_CLASS.$ZED_CUSTOM_SWIFT_TEST_FUNC",
+        "command": "xcode-lsp",
+        "args": [
+            "test", "--file", "$ZED_FILE",
+            "--class", "$ZED_CUSTOM_SWIFT_TEST_CLASS",
+            "--func", "$ZED_CUSTOM_SWIFT_TEST_FUNC"
+        ],
+        "cwd": "$ZED_WORKTREE_ROOT",
+        "tags": ["swift-xctest-func"]
+    },
+    {
+        "label": "Xcode: test $ZED_CUSTOM_SWIFT_TEST_CLASS.$ZED_CUSTOM_SWIFT_TEST_FUNC",
+        "command": "xcode-lsp",
+        "args": [
+            "test", "--file", "$ZED_FILE",
+            "--class", "$ZED_CUSTOM_SWIFT_TEST_CLASS",
+            "--func", "$ZED_CUSTOM_SWIFT_TEST_FUNC",
+            "--swift-testing"
+        ],
+        "cwd": "$ZED_WORKTREE_ROOT",
+        "tags": ["swift-testing-member-func"]
+    },
+    {
+        "label": "Xcode: test $ZED_CUSTOM_SWIFT_TEST_FUNC",
+        "command": "xcode-lsp",
+        "args": ["test", "--file", "$ZED_FILE", "--func", "$ZED_CUSTOM_SWIFT_TEST_FUNC", "--swift-testing"],
+        "cwd": "$ZED_WORKTREE_ROOT",
+        "tags": ["swift-testing-bare-func"]
+    },
+    {
+        "label": "Xcode: run with hot reload",
+        "command": "xcode-lsp",
+        "args": ["run", "--hot"],
+        "cwd": "$ZED_WORKTREE_ROOT",
+        "save": "all",
+        "use_new_terminal": false,
+        "allow_concurrent_runs": false
+    }
+]
