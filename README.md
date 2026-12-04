@@ -1,4 +1,4 @@
-# Xcode for Zed
+# zed-xcode-lsp
 
 Swift and Xcode projects in Zed: completion from sourcekit-lsp, and builds, tests, hot
 reload, swiftlint and debugging through the `sweetpad` CLI. It is a single extension. It
@@ -27,7 +27,8 @@ installed together.
 
 ## Install
 
-In Zed run `zed: install dev extension` and pick this directory. The extension finds
+In Zed run `zed: install dev extension` and pick this directory. It is listed as
+`zed-xcode-lsp`. The extension finds
 `xcode-lsp` in this order: `lsp.xcode-lsp.binary.path` from settings, `xcode-lsp` on `PATH`,
 then the latest release from this repository, which it downloads on first use.
 

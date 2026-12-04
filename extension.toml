@@ -1,5 +1,5 @@
-id = "xcode"
-name = "Xcode"
+id = "zed-xcode-lsp"
+name = "zed-xcode-lsp"
 version = "0.0.1"
 schema_version = 1
 authors = ["zed-xcode-lsp contributors"]

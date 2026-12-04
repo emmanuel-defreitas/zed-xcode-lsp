@@ -761,7 +761,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "zed-xcode"
+name = "zed-xcode-lsp"
 version = "0.0.1"
 dependencies = [
  "serde_json",
