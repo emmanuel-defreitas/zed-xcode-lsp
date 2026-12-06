@@ -31,7 +31,7 @@ Complete and navigate Swift in Zed. Build, run, test and debug Xcode projects wi
 
 ![Two clickable reference counts above a Swift type and function](docs/images/code-lens.png)
 
-Click **2 references** to open both usages. Enable counts in `.zed/settings.json` and restart the language servers. This requires the development build with reference lenses.
+Click **2 references** to open both usages. Enable counts in `.zed/settings.json` and restart the language servers. Reference lenses require helper version 0.1.0 or later.
 
 ```json
 {
@@ -96,3 +96,7 @@ Test the change in Zed, then open a PR against `dev` with a title like `fix: ref
 - **Developer tools** · [SweetPad](https://github.com/sweetpad-dev), [SwiftLint](https://github.com/realm/SwiftLint), [Inject](https://github.com/krzysztofzablocki/Inject), [LLDB DAP](https://lldb.llvm.org/use/lldbdap.html)
 - **Rust packages** · [lsp-server](https://crates.io/crates/lsp-server), [crossbeam-channel](https://crates.io/crates/crossbeam-channel), [serde_json](https://crates.io/crates/serde_json), [url](https://crates.io/crates/url)
 - **Artwork** · Xcode and Swift marks by Apple, Swift artwork via [Devicon](https://github.com/devicons/devicon), Zed icon by [Zed Industries](https://zed.dev).
+
+## License
+
+The extension is licensed under [Apache-2.0](LICENSE).
