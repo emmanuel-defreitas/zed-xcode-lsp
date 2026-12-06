@@ -1,6 +1,6 @@
 id = "zed-xcode-lsp"
 name = "zed-xcode-lsp"
-version = "0.0.2"
+version = "0.0.3"
 schema_version = 1
 authors = ["zed-xcode-lsp contributors"]
 description = "Swift and Xcode projects: completion from sourcekit-lsp, and builds, tests, hot reload, swiftlint and debugging through sweetpad. Replaces the Swift extension."
