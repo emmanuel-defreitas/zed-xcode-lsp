@@ -844,7 +844,8 @@ impl Server {
 
     fn on_response(&mut self, response: Response) {
         let Some(prompt) = self.prompts.remove(&response.id) else { return };
-        let Some(title) = response.result.as_ref().and_then(|r| r.get("title")).and_then(Value::as_str) else {
+        let Ok(result) = response.response_result else { return };
+        let Some(title) = result.get("title").and_then(Value::as_str) else {
             return; // Dismissed.
         };
         match prompt {
