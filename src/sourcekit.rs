@@ -33,7 +33,12 @@ impl SourceKitLsp {
             return Ok(zed::Command { command: path, args: arguments, env });
         }
         if let Some(xcode_lsp) = xcode_lsp {
-            let mut args = vec!["sourcekit".to_string(), "--root".to_string(), worktree.root_path(), "--".to_string()];
+            let mut args = vec!["sourcekit".to_string(), "--root".to_string(), worktree.root_path()];
+            let options = LspSettings::for_worktree("zed-xcode-lsp", worktree)?.initialization_options;
+            if options.as_ref().and_then(|v| v.get("referenceLenses")).and_then(|v| v.as_bool()) == Some(true) {
+                args.push("--reference-lenses".into());
+            }
+            args.push("--".into());
             args.extend(arguments);
             return Ok(zed::Command { command: xcode_lsp, args, env });
         }

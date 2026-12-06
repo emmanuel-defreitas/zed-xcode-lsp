@@ -9,7 +9,8 @@
 
 use serde_json::{json, Value};
 use std::collections::HashMap;
-use std::io::{BufRead, BufReader, Write};
+use crate::framing::{read_message, write_message};
+use std::io::BufReader;
 use std::process::{Command, Stdio};
 use std::sync::{Arc, Mutex};
 use std::thread;
@@ -44,36 +45,6 @@ struct State {
     next_task: u32,
 }
 
-/// Reads one `Content-Length` framed message, or `None` at the end of the stream.
-fn read_message(input: &mut impl BufRead) -> Option<Vec<u8>> {
-    let mut length = None;
-    loop {
-        let mut line = String::new();
-        if input.read_line(&mut line).ok()? == 0 {
-            return None;
-        }
-        let line = line.trim();
-        if line.is_empty() {
-            break;
-        }
-        if let Some((name, value)) = line.split_once(':') {
-            if name.eq_ignore_ascii_case("content-length") {
-                length = value.trim().parse::<usize>().ok();
-            }
-        }
-    }
-    let mut body = vec![0; length?];
-    input.read_exact(&mut body).ok()?;
-    Some(body)
-}
-
-fn write_message(output: &mut impl Write, body: &[u8]) -> std::io::Result<()> {
-    write!(output, "Content-Length: {}\r\n\r\n", body.len())?;
-    output.write_all(body)?;
-    output.flush()
-}
-
-/// A request id as a map key. Ids are numbers or strings, and both are kept apart.
 fn id_key(message: &Value) -> Option<String> {
     message.get("id").filter(|id| !id.is_null()).map(Value::to_string)
 }

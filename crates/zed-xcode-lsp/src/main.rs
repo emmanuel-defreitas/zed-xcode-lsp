@@ -5,6 +5,8 @@
 //! that build, run and test through sweetpad.
 
 mod bsp;
+mod framing;
+mod references;
 mod parse;
 mod setup;
 mod syntax;
