@@ -23,7 +23,11 @@ Complete and navigate Swift in Zed. Build, run, test and debug Xcode projects wi
    ```
 
 3. In Zed, uninstall the standalone **Swift** extension if present. Press **⌘⇧P** → **zed: install dev extension** → select the checkout. Keep that folder on disk.
-4. Open the folder containing `Package.swift`, `.xcodeproj` or `.xcworkspace`. On first open, an Xcode project shows **Preparing Xcode targets** while indexing.
+4. Open the folder containing `Package.swift`, `.xcodeproj` or `.xcworkspace`. Swift packages are ready to index. For Xcode, use helper v0.1.1 or later and run the following command once in the project root, then restart the language servers in Zed. Setup creates `buildServer.json` and adds it to `.gitignore` when needed.
+
+   ```sh
+   zed-xcode-lsp setup
+   ```
 
 ## Inside Zed
 

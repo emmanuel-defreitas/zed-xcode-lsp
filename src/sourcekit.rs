@@ -16,10 +16,7 @@ impl SourceKitLsp {
         Self {}
     }
 
-    /// Starts sourcekit-lsp through `zed-xcode-lsp sourcekit`, which first makes sure
-    /// an Xcode project has a build server configuration, so completion works on
-    /// the first start. A binary set in `lsp.sourcekit-lsp.binary.path` is used
-    /// as it is, and without `zed-xcode-lsp` the toolchain's server is started directly.
+    /// Launch SourceKit with optional reference lenses. Project setup is a separate command.
     pub fn language_server_command(
         &mut self,
         language_server_id: &LanguageServerId,
@@ -33,7 +30,7 @@ impl SourceKitLsp {
             return Ok(zed::Command { command: path, args: arguments, env });
         }
         if let Some(xcode_lsp) = xcode_lsp {
-            let mut args = vec!["sourcekit".to_string(), "--root".to_string(), worktree.root_path()];
+            let mut args = vec!["sourcekit".to_string()];
             let options = LspSettings::for_worktree("zed-xcode-lsp", worktree)?.initialization_options;
             if options.as_ref().and_then(|v| v.get("referenceLenses")).and_then(|v| v.as_bool()) == Some(true) {
                 args.push("--reference-lenses".into());

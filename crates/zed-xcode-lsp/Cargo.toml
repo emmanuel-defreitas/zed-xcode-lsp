@@ -1,6 +1,6 @@
 [package]
 name = "zed-xcode-lsp"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 publish = false
 description = "Language server that surfaces sweetpad builds, swiftlint and code lenses for Xcode projects"

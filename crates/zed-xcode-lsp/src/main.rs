@@ -91,7 +91,7 @@ struct Server {
 }
 
 fn main() {
-    if std::env::args().any(|arg| arg == "--version") {
+    if std::env::args().nth(1).as_deref() == Some("--version") {
         println!("zed-xcode-lsp {}", env!("CARGO_PKG_VERSION"));
         return;
     }
@@ -100,6 +100,7 @@ fn main() {
     match args.first().map(String::as_str) {
         Some("test") => std::process::exit(run_gutter_test(&args[1..])),
         Some("run") => std::process::exit(setup::run(&args[1..])),
+        Some("setup") => std::process::exit(setup::setup_project(&args[1..])),
         Some("sourcekit") => std::process::exit(setup::sourcekit(&args[1..])),
         Some("bsp") => std::process::exit(bsp::serve(&args[1..])),
         _ => {}

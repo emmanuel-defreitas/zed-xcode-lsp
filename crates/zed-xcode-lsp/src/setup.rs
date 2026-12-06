@@ -91,7 +91,7 @@ fn ensure_build_server(root: &Path) -> Result<bool, String> {
         return Ok(false);
     }
     if !envelope_ok(&sweetpad_json(root, &["project", "info"])) {
-        return Ok(false); // Not an Xcode project, or no sweetpad: sourcekit-lsp manages alone.
+        return Err("Run setup in an Xcode project root with sweetpad installed.".into());
     }
     let path = root.join(BUILD_SERVER);
     let written = sweetpad_json(root, &["bsp", "init", "--output-file", &path.to_string_lossy()]);
@@ -172,24 +172,28 @@ mod build_server_tests {
     }
 }
 
-/// `zed-xcode-lsp sourcekit [--root DIR] [-- ARGS]`: becomes sourcekit-lsp, after making
-/// sure an Xcode project has the build server configuration it needs, so that
-/// completion works on the first start.
+/// Explicit terminal command. Opening a source file must never run project setup.
+pub fn setup_project(args: &[String]) -> i32 {
+    if !args.is_empty() {
+        eprintln!("Usage: zed-xcode-lsp setup (run in the Xcode project root)");
+        return 2;
+    }
+    let result = std::env::current_dir().map_err(|err| err.to_string())
+        .and_then(|root| ensure_build_server(&root));
+    match result {
+        Ok(true) => println!("Created {BUILD_SERVER} and updated .gitignore. Restart the language servers in Zed."),
+        Ok(false) => println!("No new build server configuration was needed. Restart the language servers if an existing configuration was updated."),
+        Err(err) => {
+            eprintln!("Xcode setup failed: {err}");
+            return 1;
+        }
+    }
+    0
+}
+
 pub fn sourcekit(args: &[String]) -> i32 {
     let split = args.iter().position(|arg| arg == "--").unwrap_or(args.len());
     let (own, passed) = (&args[..split], args.get(split + 1..).unwrap_or(&[]));
-    let root = own
-        .iter()
-        .position(|arg| arg == "--root")
-        .and_then(|at| own.get(at + 1))
-        .map(PathBuf::from)
-        .or_else(|| std::env::current_dir().ok())
-        .unwrap_or_default();
-    match ensure_build_server(&root) {
-        Ok(true) => eprintln!("zed-xcode-lsp: wrote {BUILD_SERVER} for sourcekit-lsp and added it to .gitignore"),
-        Ok(false) => {}
-        Err(err) => eprintln!("zed-xcode-lsp: no {BUILD_SERVER}, so completion will be limited: {err}"),
-    }
     if own.iter().any(|arg| arg == "--reference-lenses") {
         return crate::references::serve(passed).unwrap_or_else(|err| {
             eprintln!("Could not run SourceKit-LSP with reference lenses: {err}");
