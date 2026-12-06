@@ -12,31 +12,27 @@ installed together.
 | Completion, hover, go-to-definition | sourcekit-lsp, started through `zed-xcode-lsp sourcekit` |
 | Whole-project build errors and warnings | `zed-xcode-lsp`, from `sweetpad build` |
 | Lint, with quick fixes | `zed-xcode-lsp`, from `swiftlint` on open and save |
+| Clickable Swift reference counts (opt-in) | SourceKit-LSP’s project index, for Swift functions, methods, and types |
 | Build / Run / Run Test code lenses | `zed-xcode-lsp` |
 | Test and hot-reload tasks | `languages/swift/tasks.json`, calling `zed-xcode-lsp test` and `zed-xcode-lsp run --hot` |
 | Hot-reload setup for SwiftUI views | `zed-xcode-lsp run --hot`, hints, and a code action |
 | Debugging | `zed-xcode-lsp` adapter (`sweetpad dap`) for schemes, `Swift` adapter (`lldb-dap`) for packages |
 
-## Requirements
+## Install on macOS
 
-- Zed, without the Swift extension (uninstall it first)
-- Xcode, for sourcekit-lsp
-- `sweetpad` on `PATH` (`brew install sweetpad-dev/tap/sweetpad`)
-- `swiftlint` on `PATH`, if you want lint diagnostics
-- Rust via rustup, to build the extension (and the language server, if you build it yourself)
+1. Install Zed, Xcode (including its Swift toolchain), and stable Rust via rustup. Run `xcrun --find sourcekit-lsp` to verify Xcode selection. For Xcode workspaces install `brew install sweetpad-dev/tap/sweetpad`; for lint diagnostics also install `brew install swiftlint`.
+2. Clone this repository to a folder you will keep. From the clone, build and install the matching native helper:
 
-## Install
+   ```sh
+   rustup target add wasm32-wasip2
+   cargo install --locked --force --path crates/zed-xcode-lsp
+   zed-xcode-lsp --version
+   ```
 
-In Zed run `zed: install dev extension` and pick this directory. It is listed as
-`zed-xcode-lsp`. The extension finds
-`zed-xcode-lsp` in this order: `lsp.zed-xcode-lsp.binary.path` from settings, `zed-xcode-lsp` on `PATH`,
-then the latest release from this repository, which it downloads on first use.
+3. In Zed’s Extensions view, uninstall the standalone Swift extension if installed (both register the Swift language). Run **zed: install dev extension** in the command palette and select the clone containing `extension.toml`.
+4. Open the folder containing `Package.swift`, `.xcodeproj`, or `.xcworkspace`, then open a Swift file. Try completion on a value from another file and **Go to Definition**. For Xcode, a first target prepare may take several minutes. For a SwiftUI app, use the **Build** / **Run** lenses above `@main` or the Swift file’s code actions.
 
-To use a build of your own instead:
-
-```sh
-cargo install --path crates/zed-xcode-lsp     # puts zed-xcode-lsp on PATH
-```
+The launcher chooses `lsp.zed-xcode-lsp.binary.path`, then the helper on the project’s PATH, then the latest public GitHub release. When testing source ahead of a release, use the matching helper from step 2. If the GUI uses a different PATH, set the binary path explicitly to the absolute path printed by `command -v zed-xcode-lsp`. After updating the clone, repeat steps 2 and 3 and restart the language servers.
 
 ## Settings
 
@@ -45,7 +41,7 @@ cargo install --path crates/zed-xcode-lsp     # puts zed-xcode-lsp on PATH
   "code_lens": "on",
   "lsp": {
     "zed-xcode-lsp": {
-      "initialization_options": { "buildOnSave": false, "suggestInjection": true }
+      "initialization_options": { "referenceLenses": true, "buildOnSave": false, "suggestInjection": true }
     }
   }
 }
@@ -53,6 +49,7 @@ cargo install --path crates/zed-xcode-lsp     # puts zed-xcode-lsp on PATH
 
 - `code_lens` is off by default in Zed; without it the Build / Run / Test lenses are hidden.
   The same commands are available from the code actions menu, in the files they apply to.
+- `referenceLenses` enables clickable reference counts on Swift functions, methods, and types. Set `code_lens` to `"on"` and restart the language servers after opting in. Counts appear after SourceKit finishes indexing. Clicking a count opens the usage locations in Zed. The launcher uses the same SourceKit session as completion. An explicit `lsp.sourcekit-lsp.binary.path` bypasses this launcher.
 - `buildOnSave` rebuilds on every save. It is off by default because Xcode builds are slow.
 - `suggestInjection` flags SwiftUI views that sweetpad's hot reload cannot redraw. When
   unset it follows the project: on if `sweetpad.toml` has `[run] hot = true`, off otherwise.

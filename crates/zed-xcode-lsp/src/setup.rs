@@ -190,6 +190,12 @@ pub fn sourcekit(args: &[String]) -> i32 {
         Ok(false) => {}
         Err(err) => eprintln!("zed-xcode-lsp: no {BUILD_SERVER}, so completion will be limited: {err}"),
     }
+    if own.iter().any(|arg| arg == "--reference-lenses") {
+        return crate::references::serve(passed).unwrap_or_else(|err| {
+            eprintln!("Could not run SourceKit-LSP with reference lenses: {err}");
+            5
+        });
+    }
     // `exec` returns only when the program could not be started.
     let _ = Command::new("sourcekit-lsp").args(passed).exec();
     let err = Command::new("/usr/bin/xcrun").arg("sourcekit-lsp").args(passed).exec();
